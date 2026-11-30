@@ -23,14 +23,14 @@ public class OrganizadorAdminExceptionHandler {
             return erro(HttpStatus.FORBIDDEN, "TROCA_SENHA_OBRIGATORIA", exception.getMessage());
         }
         return naoAutenticado
-                ? erro(HttpStatus.UNAUTHORIZED, "NAO_AUTENTICADO", "Autenticação necessária.")
-                : erro(HttpStatus.FORBIDDEN, "SEM_PERMISSAO", "Operação não permitida.");
+                ? erro(HttpStatus.UNAUTHORIZED, "NAO_AUTENTICADO", "Entre na sua conta para continuar.")
+                : erro(HttpStatus.FORBIDDEN, "SEM_PERMISSAO", "Sua conta não tem permissão para realizar esta ação.");
     }
 
     @ExceptionHandler({ OrganizadorAdminController.OrganizadorInvalidoException.class,
             HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class })
     public ResponseEntity<CadastroPublicoResposta<Void>> entradaInvalida() {
-        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Dados da requisição inválidos.");
+        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Não foi possível processar os dados enviados. Confira as informações e tente novamente.");
     }
 
     @ExceptionHandler(AlteracaoPapelException.class)

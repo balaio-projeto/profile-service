@@ -6,6 +6,7 @@ import br.com.balaio.profile.account.application.port.out.VerificarSenhaPort;
 import br.com.balaio.profile.account.domain.Conta;
 import br.com.balaio.profile.account.domain.Email;
 import br.com.balaio.profile.account.domain.PoliticaSenha;
+import br.com.balaio.profile.account.domain.SenhaFacilDeAdivinharException;
 import jakarta.persistence.EntityManager;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -64,13 +65,15 @@ public class RecoveryService {
         if (found.isEmpty() || recent) return;
         tokens.consumeAllForAccount(accountId, now);
         tokens.save(new RecoveryToken(accountId, hash, now, now.plus(properties.tokenTtl())));
-        events.publishEvent(new RecoveryMailSender.MailRequested(email.valor(), token));
+        events.publishEvent(new RecoveryMailSender.MailRequested(email.valor(), found.get().nome(), token));
     }
 
     @Transactional
     public boolean reset(String token, String newPassword) {
         try {
             PoliticaSenha.validar(newPassword);
+        } catch (SenhaFacilDeAdivinharException obvious) {
+            throw obvious;
         } catch (IllegalArgumentException invalid) {
             throw new RecoveryPasswordException();
         }

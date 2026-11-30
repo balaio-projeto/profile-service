@@ -63,19 +63,19 @@ public class ColetivosController {
                         .timeout(Duration.ofSeconds(5)).header("Accept", "application/json").GET().build();
                 var resposta = http.send(req, HttpResponse.BodyHandlers.ofByteArray());
                 if (resposta.statusCode() != 200 || resposta.body().length > 8 * 1024 * 1024)
-                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Catálogo indisponível.");
+                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Não foi possível carregar as peças agora. Tente novamente em alguns instantes.");
                 var envelope = json.readTree(resposta.body());
                 var dados = envelope.get("dados");
                 if (dados == null || !dados.isArray() || !envelope.has("erro") || !envelope.get("erro").isNull())
-                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Resposta inválida do catálogo.");
+                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Não foi possível carregar as peças agora. Tente novamente em alguns instantes.");
                 return pecasAtivas(dados, slug).stream();
             } catch (ResponseStatusException e) {
                 throw e;
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Catálogo indisponível.", e);
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Não foi possível carregar as peças agora. Tente novamente em alguns instantes.", e);
             } catch (Exception e) {
-                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Catálogo indisponível.", e);
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Não foi possível carregar as peças agora. Tente novamente em alguns instantes.", e);
             }
         }).toList();
     }
@@ -109,7 +109,7 @@ public class ColetivosController {
     @GetMapping("/{slug}")
     public CadastroPublicoResposta<Coletivo> consultar(@PathVariable String slug) {
         var encontrados = jdbc.query("SELECT * FROM coletivos WHERE slug = ?", (rs, row) -> montar(rs), slug);
-        if (encontrados.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Coletivo não encontrado.");
+        if (encontrados.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Não encontramos este coletivo.");
         return new CadastroPublicoResposta<>(encontrados.getFirst(), null);
     }
 
@@ -121,17 +121,17 @@ public class ColetivosController {
         if (!"admin".equals(papel)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         if (dados.slug() == null || !dados.slug().matches("[a-z0-9]+(-[a-z0-9]+)*")
                 || dados.nome() == null || dados.nome().isBlank())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Slug e nome são obrigatórios.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe o nome e o endereço do coletivo.");
         UUID id = UUID.randomUUID();
         try {
             inserirColetivo(id, dados);
         } catch (org.springframework.dao.DuplicateKeyException e) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Slug de coletivo já existe.", e);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um coletivo com este endereço. Escolha outro.", e);
         }
         for (String membro : dados.membros() == null ? List.<String>of() : dados.membros().stream().distinct().toList()) {
             int inseridos = jdbc.update("INSERT INTO coletivo_membros(coletivo_id,perfil_id) SELECT ?, id FROM perfis_artesao WHERE slug = ?",
                     id, membro);
-            if (inseridos != 1) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Artesão inexistente: " + membro);
+            if (inseridos != 1) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não encontramos o artesão \"" + membro + "\". Confira a lista de membros.");
         }
         return new CadastroPublicoResposta<>(new Coletivo(dados.slug(), dados.nome().trim(),
                 valor(dados.territorio()), valor(dados.fundado()), valor(dados.historia()),

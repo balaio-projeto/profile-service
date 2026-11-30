@@ -20,7 +20,7 @@ public class MidiaContentTypeExceptionHandler {
             throw exception;
         }
         var erro = new PerfilArtesaoExceptionHandler.Erro("FORMATO_NAO_SUPORTADO",
-                "Envie multipart/form-data com o campo arquivo.", null);
+                "Não recebemos a imagem. Selecione o arquivo e tente novamente.", null);
         return ResponseEntity.status(415).header("Cache-Control", "no-store")
                 .body(new PerfilArtesaoExceptionHandler.RespostaErro(null, erro));
     }

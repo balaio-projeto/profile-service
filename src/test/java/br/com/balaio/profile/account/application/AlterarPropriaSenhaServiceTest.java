@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.io.PrintWriter;
@@ -67,5 +68,21 @@ class AlterarPropriaSenhaServiceTest {
         var texto=new StringWriter();
         falha.printStackTrace(new PrintWriter(texto));
         assertThat(texto.toString()).doesNotContain(atual,nova,hash.valor());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings={"123456","Senha123","aaaaaa","abcdef"})
+    void novaSenhaFacilDeAdivinharTemMotivoEMensagemPropriosSemConsultarConta(String nova) {
+        var contas=mock(ContasPort.class);
+        var service=new AlterarPropriaSenhaService(contas,mock(CodificarSenhaPort.class),mock(VerificarSenhaPort.class));
+
+        Throwable falha=catchThrowable(() -> service.alterar(new IdentidadeAutenticada(UUID.randomUUID()),
+                new AlterarPropriaSenhaComando("Senha atual de fixture",nova)));
+
+        assertThat(falha).isInstanceOf(AlteracaoSenhaException.class).hasNoCause()
+                .hasMessage("Esta senha é fácil de adivinhar. Escolha uma combinação diferente.");
+        assertThat(((AlteracaoSenhaException) falha).motivo())
+                .isEqualTo(AlteracaoSenhaException.Motivo.NOVA_SENHA_FACIL_DE_ADIVINHAR);
+        verifyNoInteractions(contas);
     }
 }

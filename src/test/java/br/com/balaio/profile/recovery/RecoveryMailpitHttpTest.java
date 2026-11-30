@@ -116,19 +116,22 @@ class RecoveryMailpitHttpTest {
     }
     @Test void acentosRespeitamBytesUtf8SemConsumirTokenEmSenhaInvalida() throws Exception {
         post("/auth/recuperacao",Map.of("email",email)); String token=token(receber());
-        for(String senha:List.of("a".repeat(11),"é".repeat(37),"😀".repeat(11),"😀".repeat(19),"a".repeat(12)+"\n")) {
+        for(String senha:List.of("a".repeat(5),"é".repeat(37),"😀".repeat(5),"😀".repeat(19),"a".repeat(12)+"\n")) {
             var resposta=reset(token,senha);
             assertThat(resposta.statusCode()).isEqualTo(400);
             assertThat(resposta.body()).contains("REQUISICAO_INVALIDA");
         }
-        String nova="é".repeat(36);
+        var obvia=reset(token,"Senha123");
+        assertThat(obvia.statusCode()).isEqualTo(400);
+        assertThat(obvia.body()).contains("SENHA_FACIL_DE_ADIVINHAR");
+        String nova="éè".repeat(18);
         assertThat(reset(token,nova).statusCode()).isEqualTo(200);
         assertThat(login(nova).statusCode()).isEqualTo(200);
         assertThat(login(ANTIGA).statusCode()).isEqualTo(401);
     }
     @Test void dezoitoEmojisSaoSetentaEDoisBytesEAceitosNoLogin() throws Exception {
         post("/auth/recuperacao",Map.of("email",email)); String token=token(receber());
-        String nova="😀".repeat(18);
+        String nova="😀🔒".repeat(9);
         assertThat(reset(token,nova).statusCode()).isEqualTo(200);
         assertThat(login(nova).statusCode()).isEqualTo(200);
     }

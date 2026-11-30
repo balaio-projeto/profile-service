@@ -242,7 +242,7 @@ class CadastroPublicoIntegrationTests {
 				Arguments.of("Maria Silva", "email-invalido", SENHA),
 				Arguments.of("Maria Silva", EMAIL, null),
 				Arguments.of("Maria Silva", EMAIL, "curta"),
-				Arguments.of("Maria Silva", EMAIL, "\uD83D\uDD12".repeat(11)),
+				Arguments.of("Maria Silva", EMAIL, "\uD83D\uDD12".repeat(5)),
 				Arguments.of("Maria Silva", EMAIL, "é".repeat(37)),
 				Arguments.of("Maria Silva", EMAIL, "Aa9!senha-com\ncontrole"));
 	}

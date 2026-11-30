@@ -2,11 +2,11 @@ package br.com.balaio.profile.account.application;
 
 public class AcessoNegadoException extends RuntimeException {
     public enum Motivo {
-        NAO_AUTENTICADO("Autenticação necessária."),
-        CONTA_INDISPONIVEL("Conta indisponível."),
-        PRIVILEGIO_INSUFICIENTE("Permissão insuficiente."),
-        TROCA_SENHA_OBRIGATORIA("Altere a senha inicial antes de executar operações administrativas."),
-        FALHA_VERIFICACAO("Não foi possível verificar a permissão.");
+        NAO_AUTENTICADO("Entre na sua conta para continuar."),
+        CONTA_INDISPONIVEL("Sua conta está indisponível no momento. Entre novamente para continuar."),
+        PRIVILEGIO_INSUFICIENTE("Sua conta não tem permissão para realizar esta ação."),
+        TROCA_SENHA_OBRIGATORIA("Altere a senha inicial antes de usar as funções de administração."),
+        FALHA_VERIFICACAO("Não foi possível confirmar suas permissões agora. Tente novamente em alguns instantes.");
 
         private final String mensagem;
 

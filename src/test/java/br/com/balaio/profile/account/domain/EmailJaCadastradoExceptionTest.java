@@ -9,6 +9,6 @@ class EmailJaCadastradoExceptionTest {
     void comunicaConflitoComMensagemGenerica() {
         EmailJaCadastradoException exception = new EmailJaCadastradoException();
 
-        assertThat(exception).isInstanceOf(RuntimeException.class).hasMessage("E-mail já cadastrado.");
+        assertThat(exception).isInstanceOf(RuntimeException.class).hasMessage("Não foi possível usar este e-mail. Informe outro endereço ou, se você já tem conta, entre ou recupere sua senha.");
     }
 }

@@ -85,19 +85,19 @@ public class AvisosContaListener {
                     ? new EmailBalaio("Boas-vindas ao Balaio", "Sua conta de artesão está pronta.",
                             nome.isEmpty() ? "Boas-vindas ao Balaio!" : "Boas-vindas, " + nome + "!",
                             List.of("Sua conta de artesão no Balaio está pronta.",
-                                    "Para começar a vender, complete o perfil do ateliê com foto, história e CEP de origem "
-                                            + "e cadastre a primeira peça. Você recebe um aviso a cada pedido novo."),
+                                    "Para começar a vender, complete o perfil do seu ateliê com foto, história e CEP de origem, "
+                                            + "e cadastre sua primeira peça. Você receberá um aviso a cada novo pedido."),
                             List.of(), "Configurar meu ateliê", "/dashboard/settings", null)
                     : new EmailBalaio("Boas-vindas ao Balaio", "Sua conta está pronta.",
                             nome.isEmpty() ? "Boas-vindas ao Balaio!" : "Boas-vindas, " + nome + "!",
                             List.of("Sua conta no Balaio está pronta.",
                                     "Aqui você encontra peças únicas e sob encomenda feitas por artesãos de Pernambuco, "
-                                            + "acompanha cada etapa do pedido e conversa direto com quem produz."),
+                                            + "acompanha cada etapa do seu pedido e conversa diretamente com quem produz."),
                             List.of(), "Conhecer a vitrine", "/", null);
             case SENHA_ALTERADA -> new EmailBalaio("Sua senha foi alterada", "A senha da sua conta foi alterada.",
                     "Sua senha foi alterada",
                     List.of((nome.isEmpty() ? "Olá" : "Olá, " + nome) + ". A senha da sua conta no Balaio foi alterada em "
-                            + quando + ".", "Se foi você, não é preciso fazer mais nada."),
+                            + quando + ".", "Se foi você, não é preciso fazer nada."),
                     List.of(), "Redefinir senha", "/login/recover",
                     "Não reconhece essa alteração? Redefina a senha agora e confira os dados da sua conta.");
             case SENHA_REDEFINIDA -> new EmailBalaio("Sua senha foi redefinida", "A senha da sua conta foi redefinida.",

@@ -13,7 +13,7 @@ class S3MidiaAdapterTest {
         var adapter=new S3MidiaAdapter(provider,"balaio-media");
         var m=new MidiaPerfil(UUID.randomUUID(),UUID.randomUUID(),"profile/test","image/png",1,"a".repeat(64));
         assertThatThrownBy(() -> adapter.enviar(m,new byte[]{1})).isInstanceOf(MidiaException.class)
-                .hasMessage("Armazenamento de imagens indisponivel.").hasNoCause();
+                .hasMessage("O envio de imagens está temporariamente indisponível. Tente novamente em alguns instantes.").hasNoCause();
         assertThatThrownBy(() -> adapter.recuperar(m)).isInstanceOf(MidiaException.class);
         assertThatThrownBy(() -> adapter.excluir(m)).isInstanceOf(MidiaException.class);
     }

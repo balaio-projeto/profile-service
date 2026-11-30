@@ -17,8 +17,8 @@ public class ColetivosExceptionHandler {
         boolean trocaSenhaPendente = exception.motivo() == AcessoNegadoException.Motivo.TROCA_SENHA_OBRIGATORIA;
         HttpStatus status = naoAutenticado ? HttpStatus.UNAUTHORIZED : HttpStatus.FORBIDDEN;
         String codigo = naoAutenticado ? "NAO_AUTENTICADO" : trocaSenhaPendente ? "TROCA_SENHA_OBRIGATORIA" : "SEM_PERMISSAO";
-        String mensagem = naoAutenticado ? "Autenticação necessária."
-                : trocaSenhaPendente ? exception.getMessage() : "Operação não permitida.";
+        String mensagem = naoAutenticado ? "Entre na sua conta para continuar."
+                : trocaSenhaPendente ? exception.getMessage() : "Sua conta não tem permissão para realizar esta ação.";
         return ResponseEntity.status(status)
                 .header("Cache-Control", "no-store")
                 .body(new CadastroPublicoResposta<>(null, new CadastroPublicoResposta.Erro(codigo, mensagem)));

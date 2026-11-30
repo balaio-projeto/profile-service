@@ -59,7 +59,7 @@ public record LoginRequisicao(String email, String senha) {
 
         private MismatchedInputException entradaInvalida(JsonParser parser) {
             return MismatchedInputException.from(parser, LoginRequisicao.class,
-                    "Dados de autenticação inválidos.");
+                    "Informe seu e-mail e sua senha para entrar.");
         }
     }
 }

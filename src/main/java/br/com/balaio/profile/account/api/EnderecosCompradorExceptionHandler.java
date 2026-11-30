@@ -16,7 +16,7 @@ public class EnderecosCompradorExceptionHandler {
                 || exception.motivo() == AcessoNegadoException.Motivo.CONTA_INDISPONIVEL;
         return erro(naoAutenticado ? HttpStatus.UNAUTHORIZED : HttpStatus.FORBIDDEN,
                 naoAutenticado ? "NAO_AUTENTICADO" : "SEM_PERMISSAO",
-                naoAutenticado ? "Autenticação necessária." : "Operação não permitida.");
+                naoAutenticado ? "Entre na sua conta para continuar." : "Sua conta não tem permissão para realizar esta ação.");
     }
 
     @ExceptionHandler(ResponseStatusException.class)
@@ -28,7 +28,7 @@ public class EnderecosCompradorExceptionHandler {
             case BAD_REQUEST -> "REQUISICAO_INVALIDA";
             default -> "ERRO";
         };
-        return erro(status, codigo, exception.getReason() == null ? "Requisição não concluída." : exception.getReason());
+        return erro(status, codigo, exception.getReason() == null ? "Não foi possível concluir sua solicitação. Tente novamente em alguns instantes." : exception.getReason());
     }
 
     private static ResponseEntity<CadastroPublicoResposta<Void>> erro(HttpStatus status, String codigo, String mensagem) {

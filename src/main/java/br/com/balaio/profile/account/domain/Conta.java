@@ -37,7 +37,7 @@ public record Conta(
 
     public Conta alterarPapel(Papel novoPapel, long totalAdministradores) {
         if (novoPapel == null || totalAdministradores < 0) {
-            throw new IllegalArgumentException("Dados da alteração de papel inválidos.");
+            throw new IllegalArgumentException("Confira os dados da alteração de papel e tente novamente.");
         }
         if (papel == novoPapel) {
             return this;

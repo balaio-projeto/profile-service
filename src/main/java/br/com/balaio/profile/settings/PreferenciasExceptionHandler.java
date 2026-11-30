@@ -17,20 +17,20 @@ public class PreferenciasExceptionHandler {
     @ExceptionHandler(CamposInvalidosException.class)
     ResponseEntity<Resposta> campos(CamposInvalidosException e) { return erro(400,"REQUISICAO_INVALIDA",e.getMessage(),e.campos()); }
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
-    ResponseEntity<Resposta> json() { return erro(400,"REQUISICAO_INVALIDA","Requisição inválida.",null); }
+    ResponseEntity<Resposta> json() { return erro(400,"REQUISICAO_INVALIDA","Não foi possível processar os dados enviados. Confira as informações e tente novamente.",null); }
     @ExceptionHandler(EmailJaCadastradoException.class)
-    ResponseEntity<Resposta> duplicado() { return erro(409,"EMAIL_EM_USO","E-mail já cadastrado.",null); }
+    ResponseEntity<Resposta> duplicado() { return erro(409,"EMAIL_EM_USO","Não foi possível usar este e-mail. Informe outro endereço ou, se você já tem conta, entre ou recupere sua senha.",null); }
     @ExceptionHandler(AcessoNegadoException.class)
     ResponseEntity<Resposta> acesso(AcessoNegadoException e) {
         boolean semSessao = e.motivo()==AcessoNegadoException.Motivo.NAO_AUTENTICADO || e.motivo()==AcessoNegadoException.Motivo.CONTA_INDISPONIVEL;
-        return erro(semSessao?401:403,semSessao?"NAO_AUTENTICADO":"SEM_PERMISSAO","Operação não permitida.",null);
+        return erro(semSessao?401:403,semSessao?"NAO_AUTENTICADO":"SEM_PERMISSAO","Sua conta não tem permissão para realizar esta ação.",null);
     }
     @ExceptionHandler(OrigemNaoPermitidaException.class)
-    ResponseEntity<Resposta> origem() { return erro(403,"SEM_PERMISSAO","Operação não permitida.",null); }
+    ResponseEntity<Resposta> origem() { return erro(403,"SEM_PERMISSAO","Não foi possível confirmar a origem da solicitação. Atualize a página e tente novamente.",null); }
     @ExceptionHandler(PerfilNaoEncontradoException.class)
     ResponseEntity<Resposta> inexistente() { return erro(404,"RECURSO_NAO_ENCONTRADO","Perfil não encontrado.",null); }
     @ExceptionHandler(Exception.class)
-    ResponseEntity<Resposta> inesperado() { return erro(503,"SERVICO_INDISPONIVEL","Serviço temporariamente indisponível.",null); }
+    ResponseEntity<Resposta> inesperado() { return erro(503,"SERVICO_INDISPONIVEL","Este serviço está temporariamente indisponível. Tente novamente em alguns instantes.",null); }
     private ResponseEntity<Resposta> erro(int status,String codigo,String mensagem,Map<String,String> campos) {
         return ResponseEntity.status(status).header("Cache-Control","no-store").body(new Resposta(null,new Erro(codigo,mensagem,campos)));
     }

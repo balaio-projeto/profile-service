@@ -348,7 +348,7 @@ class BootstrapAdministradorIntegrationTests {
 				Arguments.of(EMAIL, ""),
 				Arguments.of(EMAIL, " ".repeat(12)),
 				Arguments.of(EMAIL, "curta"),
-				Arguments.of(EMAIL, "\uD83D\uDD12".repeat(11)),
+				Arguments.of(EMAIL, "\uD83D\uDD12".repeat(5)),
 				Arguments.of(EMAIL, "a".repeat(73)),
 				Arguments.of(EMAIL, "é".repeat(37)),
 				Arguments.of(EMAIL, "Aa9!senha-com\ncontrole"));

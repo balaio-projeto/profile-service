@@ -45,7 +45,7 @@ public class EdicaoContaService {
     static void validarCampos(Map<String, Object> campos, Set<String> permitidos) {
         if (campos == null || campos.isEmpty()) throw new CamposInvalidosException("corpo", "Informe ao menos um campo.");
         for (var campo : campos.keySet()) if (!permitidos.contains(campo))
-            throw new CamposInvalidosException(campo, "Campo não permitido.");
+            throw new CamposInvalidosException(campo, "Este campo não é aceito.");
     }
     static String texto(Map<String, Object> campos, String campo) {
         if (!(campos.get(campo) instanceof String valor) || valor.isBlank() || valor.chars().anyMatch(Character::isISOControl))

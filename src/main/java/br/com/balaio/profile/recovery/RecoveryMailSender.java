@@ -25,7 +25,7 @@ public class RecoveryMailSender {
         this.properties = properties;
     }
 
-    public record MailRequested(String email, String token) {
+    public record MailRequested(String email, String nome, String token) {
         @Override public String toString() { return "MailRequested[REDACTED]"; }
     }
 
@@ -33,16 +33,27 @@ public class RecoveryMailSender {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void send(MailRequested event) {
         String url = correio.frontend() + "/login/reset?token=" + URLEncoder.encode(event.token(), StandardCharsets.UTF_8);
-        var email = new EmailBalaio("Redefina sua senha no Balaio", "Use o link para criar uma nova senha.",
+        String primeiroNome = primeiroNome(event.nome());
+        long minutos = properties.tokenTtl().toMinutes();
+        var email = new EmailBalaio("Redefina sua senha no Balaio",
+                "Use o link deste e-mail para criar uma nova senha. Ele vale por " + minutos + " minutos.",
                 "Redefina sua senha",
-                List.of("Recebemos um pedido para redefinir a senha da sua conta no Balaio.",
-                        "O link abaixo expira em " + properties.tokenTtl().toMinutes() + " minutos e só pode ser usado uma vez."),
+                List.of((primeiroNome.isEmpty() ? "Olá." : "Olá, " + primeiroNome + ".")
+                                + " Recebemos um pedido para redefinir a senha da sua conta no Balaio.",
+                        "Para criar uma nova senha, use o botão abaixo. O link vale por " + minutos
+                                + " minutos e só pode ser usado uma vez."),
                 List.of(), "Criar nova senha", url,
-                "Se você não pediu a redefinição, ignore este e-mail. Sua senha atual continua valendo.");
+                "Não pediu a redefinição? Ignore este e-mail. Sua senha atual continua válida.");
         try {
             correio.enviar(event.email(), email);
         } catch (Exception exception) {
             log.error("Falha no envio de e-mail de recuperação; verifique o servidor SMTP.");
         }
+    }
+
+    private static String primeiroNome(String nome) {
+        String limpo = nome == null ? "" : nome.strip();
+        int espaco = limpo.indexOf(' ');
+        return espaco > 0 ? limpo.substring(0, espaco) : limpo;
     }
 }

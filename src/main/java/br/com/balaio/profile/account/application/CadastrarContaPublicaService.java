@@ -14,6 +14,7 @@ import br.com.balaio.profile.account.domain.Email;
 import br.com.balaio.profile.account.domain.EmailJaCadastradoException;
 import br.com.balaio.profile.account.domain.Papel;
 import br.com.balaio.profile.account.domain.PoliticaSenha;
+import br.com.balaio.profile.account.domain.SenhaFacilDeAdivinharException;
 
 @Service
 public class CadastrarContaPublicaService implements CadastrarContaPublicaUseCase {
@@ -42,6 +43,8 @@ public class CadastrarContaPublicaService implements CadastrarContaPublicaUseCas
             email = new Email(comando.email());
             PoliticaSenha.validar(comando.senha());
             papel = papelPublico(comando.papelSolicitado());
+        } catch (SenhaFacilDeAdivinharException exception) {
+            throw exception;
         } catch (IllegalArgumentException exception) {
             throw new CadastroPublicoInvalidoException();
         }

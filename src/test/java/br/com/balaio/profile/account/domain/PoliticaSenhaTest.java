@@ -3,31 +3,34 @@ package br.com.balaio.profile.account.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class PoliticaSenhaTest {
     @Test
-    void aceitaLimitesDe12CaracteresE72BytesAscii() {
-        assertThatCode(() -> PoliticaSenha.validar("a".repeat(12))).doesNotThrowAnyException();
-        assertThatCode(() -> PoliticaSenha.validar("a".repeat(72))).doesNotThrowAnyException();
+    void aceitaLimitesDe6CaracteresE72BytesAscii() {
+        assertThatCode(() -> PoliticaSenha.validar("a".repeat(5) + "b")).doesNotThrowAnyException();
+        assertThatCode(() -> PoliticaSenha.validar("a".repeat(71) + "b")).doesNotThrowAnyException();
     }
 
     @Test
     void contaCodepointsEmVezDeUnidadesUtf16() {
         String emoji = "\uD83D\uDD12";
 
-        assertThatCode(() -> PoliticaSenha.validar(emoji.repeat(12))).doesNotThrowAnyException();
-        assertThatIllegalArgumentException().isThrownBy(() -> PoliticaSenha.validar(emoji.repeat(11)));
+        assertThatCode(() -> PoliticaSenha.validar("a" + emoji.repeat(5))).doesNotThrowAnyException();
+        assertThatIllegalArgumentException().isThrownBy(() -> PoliticaSenha.validar("a" + emoji.repeat(4)));
     }
 
     @Test
     void aplicaLimiteDeBytesUtf8ParaCaracteresMultibyte() {
-        assertThatCode(() -> PoliticaSenha.validar("é".repeat(36))).doesNotThrowAnyException();
+        assertThatCode(() -> PoliticaSenha.validar("é".repeat(35) + "ab")).doesNotThrowAnyException();
         assertThatIllegalArgumentException().isThrownBy(() -> PoliticaSenha.validar("é".repeat(37)));
         assertThatIllegalArgumentException().isThrownBy(() -> PoliticaSenha.validar("a".repeat(71) + "é"));
     }
@@ -44,7 +47,7 @@ class PoliticaSenhaTest {
     @Test
     void rejeitaAusenciaVazioBrancosComprimentoInvalidoEControles() {
         String[] invalidas = {
-                null, "", " \t\n", " ".repeat(12), "a".repeat(11), "a".repeat(73),
+                null, "", " \t\n", " ".repeat(12), "a".repeat(5), "a".repeat(73),
                 "a".repeat(12) + "\n", "a".repeat(12) + "\t",
                 "a".repeat(12) + '\0', "a".repeat(12) + (char) 127, "a".repeat(12) + (char) 0x85
         };
@@ -53,6 +56,26 @@ class PoliticaSenhaTest {
             assertThatIllegalArgumentException().isThrownBy(() -> PoliticaSenha.validar(senha))
                     .withMessage("Senha inválida.").withNoCause();
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "123456", "654321", "123123", "111111", "senha1", "SENHA123", "Qwerty", "abc123",
+            "102030", "Brasil", "artesanato", "BALAIO", "1234567890", "aaaaaa", "AaAaAa", "zzzzzzzzzzzz",
+            "🔒🔒🔒🔒🔒🔒", "abcdef", "ABCDEFGH",
+            "fedcba", "0123456789", "98765432", "mnopqr" })
+    void rejeitaSenhasComunsRepetidasESequenciasComMensagemPropria(String senha) {
+        assertThatThrownBy(() -> PoliticaSenha.validar(senha))
+                .isInstanceOf(SenhaFacilDeAdivinharException.class)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Esta senha é fácil de adivinhar. Escolha uma combinação diferente.")
+                .hasNoCause();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "1234567a", "abcdeg", "aaaaab", "135791", "senha-da-feira", "balaio2026!",
+            "artesanato de barro", "a1a1a1", "Recife-Antigo" })
+    void aceitaCombinacoesQueNaoSaoObvias(String senha) {
+        assertThatCode(() -> PoliticaSenha.validar(senha)).doesNotThrowAnyException();
     }
 
     @Test

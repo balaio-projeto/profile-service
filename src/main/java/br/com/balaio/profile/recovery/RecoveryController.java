@@ -28,7 +28,7 @@ public class RecoveryController {
     @PostMapping("/redefinicao")
     public ResponseEntity<ApiResponse<ResetReceipt>> reset(@RequestBody Reset request) {
         if (tokenMalformado(request.token()) || !service.reset(request.token(), request.novaSenha()))
-            return ResponseEntity.badRequest().body(ApiResponse.error("TOKEN_INVALIDO", "Link inválido ou expirado. Solicite outro link."));
+            return ResponseEntity.badRequest().body(ApiResponse.error("TOKEN_INVALIDO", "Este link de redefinição é inválido ou expirou. Solicite um novo link para continuar."));
         return ResponseEntity.ok(ApiResponse.ok(new ResetReceipt(true)));
     }
 

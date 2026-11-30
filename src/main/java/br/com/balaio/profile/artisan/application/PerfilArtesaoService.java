@@ -59,7 +59,7 @@ public class PerfilArtesaoService implements CriarPerfilInicialPort {
     @Transactional
     public void criarParaConta(Conta conta) {
         if (conta == null) {
-            throw new IllegalArgumentException("Conta obrigatoria.");
+            throw new IllegalArgumentException("Conta obrigatória.");
         }
 
         exigirArtesao(conta.papel());
@@ -167,10 +167,10 @@ public class PerfilArtesaoService implements CriarPerfilInicialPort {
                     "nome", "atelie", "historia",
                     "territorio", "tecnica", "imagem"
             ).contains(campo.getKey())) {
-                erros.put(campo.getKey(), "Campo não permitido.");
+                erros.put(campo.getKey(), "Este campo não é aceito.");
             } else if (campo.getValue() != null
                     && !(campo.getValue() instanceof String)) {
-                erros.put(campo.getKey(), "Deve ser texto.");
+                erros.put(campo.getKey(), "Informe um texto.");
             }
         }
 
@@ -194,23 +194,23 @@ public class PerfilArtesaoService implements CriarPerfilInicialPort {
         );
 
         if (candidato.nome() == null || candidato.nome().isBlank()) {
-            erros.put("nome", "Nome obrigatorio.");
+            erros.put("nome", "Informe seu nome.");
         }
 
         if (candidato.atelie() == null || candidato.atelie().isBlank()) {
-            erros.put("atelie", "Atelie obrigatorio.");
+            erros.put("atelie", "Informe o nome do ateliê.");
         }
 
         if (candidato.historia() == null
                 || candidato.territorio() == null
                 || candidato.tecnica() == null
                 || candidato.imagem() == null) {
-            erros.put("corpo", "Campos nao podem ser nulos.");
+            erros.put("corpo", "Preencha todos os campos enviados.");
         }
 
         if (candidato.imagem() != null
                 && candidato.imagem().startsWith("data:")) {
-            erros.put("imagem", "Envie uma referencia de midia.");
+            erros.put("imagem", "Envie a imagem pelo campo de foto do perfil.");
         }
 
         if (!erros.isEmpty()) {
@@ -238,7 +238,7 @@ public class PerfilArtesaoService implements CriarPerfilInicialPort {
     private void validarReferenciaGerenciada(String imagem, String atual) {
         if (imagem != null && imagem.startsWith(br.com.balaio.profile.artisan.media.MidiaPerfil.PREFIXO_PUBLICO)
                 && !imagem.equals(atual)) {
-            throw new PerfilInvalidoException(Map.of("imagem", "Utilize a operacao de midia para vincular esta imagem."));
+            throw new PerfilInvalidoException(Map.of("imagem", "Envie a imagem pelo campo de foto do perfil."));
         }
     }
 
