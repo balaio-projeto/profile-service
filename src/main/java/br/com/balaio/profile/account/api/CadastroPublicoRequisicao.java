@@ -72,7 +72,7 @@ public record CadastroPublicoRequisicao(String nome, String email, String senha,
 
         private MismatchedInputException entradaInvalida(JsonParser parser) {
             return MismatchedInputException.from(parser, CadastroPublicoRequisicao.class,
-                    "Dados de cadastro inválidos.");
+                    "Confira os dados do cadastro e tente novamente.");
         }
     }
 }

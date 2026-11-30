@@ -17,13 +17,14 @@ class EmailBalaioTest {
         assertThat(html).contains("Olá, &lt;b&gt;Ana&lt;/b&gt;", "Pedido &quot;A&amp;B&quot; confirmado.")
                 .doesNotContain("<b>Ana</b>")
                 .contains("href=\"https://balaio.example/orders/1\"", "src=\"https://balaio.example/balaio-logo.png\"")
-                .contains("R$ 10,00", "Nota final", "Poiret One");
+                .contains("R$ 10,00", "Nota final", "Poiret One")
+                .contains("Equipe Balaio", "href=\"https://balaio.example/help\"", "Central de ajuda");
     }
 
     @Test
     void textoTrazOMesmoConteudoSemMarcacao() {
         String texto = email.texto("https://balaio.example");
         assertThat(texto).contains("Olá, <b>Ana</b>", "Total: R$ 10,00", "Ver pedido: https://balaio.example/orders/1",
-                "Nota final").doesNotContain("<table");
+                "Nota final", "Equipe Balaio", "Central de ajuda: https://balaio.example/help").doesNotContain("<table");
     }
 }

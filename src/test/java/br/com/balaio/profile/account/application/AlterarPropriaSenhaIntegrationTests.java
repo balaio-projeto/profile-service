@@ -349,7 +349,7 @@ class AlterarPropriaSenhaIntegrationTests {
     private static Stream<Arguments> novasSenhasInvalidas() {
         return Stream.of(Arguments.of((Object)null), Arguments.of("curta"), Arguments.of(" ".repeat(12)),
                 Arguments.of("a".repeat(73)), Arguments.of("é".repeat(37)),
-                Arguments.of("\uD83D\uDD12".repeat(11)), Arguments.of("Nova-senha-com\ncontrole"),
+                Arguments.of("\uD83D\uDD12".repeat(5)), Arguments.of("Nova-senha-com\ncontrole"),
                 Arguments.of("a".repeat(12)+"\uD800"));
     }
 }

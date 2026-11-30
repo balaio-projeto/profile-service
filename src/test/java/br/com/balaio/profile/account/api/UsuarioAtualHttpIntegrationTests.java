@@ -201,7 +201,7 @@ class UsuarioAtualHttpIntegrationTests {
         assertThat(resposta.status()).isEqualTo(401);
         assertThat(resposta.corpo()).containsOnlyKeys("dados", "erro").containsEntry("dados", null);
         assertThat(resposta.corpo().get("erro")).isEqualTo(Map.of(
-                "codigo", "NAO_AUTENTICADO", "mensagem", "Autenticação necessária."));
+                "codigo", "NAO_AUTENTICADO", "mensagem", "Entre na sua conta para continuar."));
         assertThat(resposta.cookies()).isEmpty();
     }
 

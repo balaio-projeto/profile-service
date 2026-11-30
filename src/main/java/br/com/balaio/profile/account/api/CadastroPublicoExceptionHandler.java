@@ -1,5 +1,6 @@
 package br.com.balaio.profile.account.api;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -11,8 +12,10 @@ import br.com.balaio.profile.account.application.AcessoNegadoException;
 import br.com.balaio.profile.account.application.CadastroPublicoInvalidoException;
 import br.com.balaio.profile.account.application.AutenticacaoException;
 import br.com.balaio.profile.account.application.CredenciaisInvalidasException;
+import br.com.balaio.profile.account.application.LoginBloqueadoException;
 import br.com.balaio.profile.account.application.LoginInvalidoException;
 import br.com.balaio.profile.account.domain.EmailJaCadastradoException;
+import br.com.balaio.profile.account.domain.SenhaFacilDeAdivinharException;
 import br.com.balaio.profile.account.application.AlteracaoSenhaException;
 
 @RestControllerAdvice(assignableTypes = { CadastroPublicoController.class, AutenticacaoController.class,
@@ -36,8 +39,8 @@ public class CadastroPublicoExceptionHandler {
                 : "SEM_PERMISSAO";
 
         String mensagem = naoAutenticado
-                ? "Autenticação necessária."
-                : "Operação não permitida.";
+                ? "Entre na sua conta para continuar."
+                : "Sua conta não tem permissão para realizar esta ação.";
 
         return ResponseEntity.status(status)
                 .header("Cache-Control", "no-store")
@@ -50,12 +53,12 @@ public class CadastroPublicoExceptionHandler {
     @ExceptionHandler({ CadastroPublicoInvalidoException.class, LoginInvalidoException.class,
             HttpMessageNotReadableException.class })
     public ResponseEntity<CadastroPublicoResposta<Void>> entradaInvalida() {
-        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Dados da requisição inválidos.");
+        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Não foi possível processar os dados enviados. Confira as informações e tente novamente.");
     }
 
     @ExceptionHandler(EmailJaCadastradoException.class)
     public ResponseEntity<CadastroPublicoResposta<Void>> emailEmUso() {
-        return erro(HttpStatus.CONFLICT, "EMAIL_EM_USO", "E-mail já cadastrado.");
+        return erro(HttpStatus.CONFLICT, "EMAIL_EM_USO", "Não foi possível usar este e-mail. Informe outro endereço ou, se você já tem conta, entre ou recupere sua senha.");
     }
 
     @ExceptionHandler(CadastroPublicoException.class)
@@ -66,12 +69,26 @@ public class CadastroPublicoExceptionHandler {
 
     @ExceptionHandler(CredenciaisInvalidasException.class)
     public ResponseEntity<CadastroPublicoResposta<Void>> credenciaisInvalidas() {
-        return erro(HttpStatus.UNAUTHORIZED, "CREDENCIAIS_INVALIDAS", "E-mail ou senha inválidos.");
+        return erro(HttpStatus.UNAUTHORIZED, "CREDENCIAIS_INVALIDAS", "E-mail ou senha incorretos. Confira os dados e tente novamente.");
+    }
+
+    @ExceptionHandler(LoginBloqueadoException.class)
+    public ResponseEntity<CadastroPublicoResposta<Void>> loginBloqueado(LoginBloqueadoException exception) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(exception.segundosParaNovaTentativa()))
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(new CadastroPublicoResposta<>(null,
+                        new CadastroPublicoResposta.Erro("MUITAS_TENTATIVAS", exception.getMessage())));
+    }
+
+    @ExceptionHandler(SenhaFacilDeAdivinharException.class)
+    public ResponseEntity<CadastroPublicoResposta<Void>> senhaFacilDeAdivinhar() {
+        return erro(HttpStatus.BAD_REQUEST, "SENHA_FACIL_DE_ADIVINHAR", SenhaFacilDeAdivinharException.MENSAGEM);
     }
 
     @ExceptionHandler(OrigemNaoPermitidaException.class)
     public ResponseEntity<CadastroPublicoResposta<Void>> origemNaoPermitida() {
-        return erro(HttpStatus.FORBIDDEN, "SEM_PERMISSAO", "Operação não permitida.");
+        return erro(HttpStatus.FORBIDDEN, "SEM_PERMISSAO", "Não foi possível confirmar a origem da solicitação. Atualize a página e tente novamente.");
     }
 
     @ExceptionHandler(Exception.class)

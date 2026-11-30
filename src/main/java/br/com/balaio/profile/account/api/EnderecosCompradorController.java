@@ -32,7 +32,7 @@ public class EnderecosCompradorController {
         UUID id = sessoes.validarBearer(Collections.list(request.getHeaders(HttpHeaders.AUTHORIZATION))).contaId();
         String papel = jdbc.queryForObject("SELECT papel FROM contas WHERE id = ?", String.class, id);
         if (!Papel.podeComprar(papel))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Endereços de entrega disponíveis a quem compra no Balaio.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Os endereços de entrega ficam disponíveis apenas para contas que compram no Balaio.");
         return id;
     }
 
@@ -46,7 +46,7 @@ public class EnderecosCompradorController {
 
     private Endereco proprio(UUID conta, UUID id) {
         return listar(conta).stream().filter(e -> e.id().equals(id)).findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Endereço não encontrado."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Não encontramos este endereço. Atualize a página e tente novamente."));
     }
 
     private void bloquearConta(UUID conta) {
@@ -55,15 +55,28 @@ public class EnderecosCompradorController {
 
     private String campo(Object valor, String nome, int limite) {
         if (!(valor instanceof String texto) || texto.isBlank() || texto.length() > limite)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Campo inválido: " + nome);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, mensagemCampoInvalido(nome));
         return texto.trim();
     }
 
     private String opcional(Object valor, String nome, int limite) {
         if (valor == null) return null;
         if (!(valor instanceof String texto) || texto.trim().length() > limite)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Campo inválido: " + nome);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, mensagemCampoInvalido(nome));
         return texto.isBlank() ? null : texto.trim();
+    }
+
+    private static String mensagemCampoInvalido(String campo) {
+        String rotulo = switch (campo) {
+            case "apelido" -> "o apelido do endereço";
+            case "rua" -> "a rua";
+            case "numero" -> "o número";
+            case "complemento" -> "o complemento";
+            case "bairro" -> "o bairro";
+            case "cep" -> "o CEP";
+            default -> "os dados do endereço";
+        };
+        return "Confira " + rotulo + " e tente novamente.";
     }
 
     /** Convenção atual: o campo bairro carrega "bairro, cidade, UF", separados por vírgula. */
@@ -72,14 +85,14 @@ public class EnderecosCompradorController {
         long partes = java.util.Arrays.stream(texto.split(",")).filter(p -> !p.isBlank()).count();
         if (partes < 2)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Campo inválido: bairro (informe bairro, cidade e estado separados por vírgula)");
+                    "Informe bairro, cidade e estado separados por vírgula. Exemplo: Boa Viagem, Recife, PE.");
         return texto;
     }
 
     private String cep(Object valor) {
         String texto = campo(valor, "cep", 9);
         if (!texto.matches("[0-9]{5}-?[0-9]{3}"))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CEP inválido.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe um CEP válido, com 8 dígitos.");
         return texto;
     }
 

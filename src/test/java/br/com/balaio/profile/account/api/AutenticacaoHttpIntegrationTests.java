@@ -39,6 +39,7 @@ import com.nimbusds.jwt.SignedJWT;
 import br.com.balaio.profile.AutenticacaoTestFixtures;
 import br.com.balaio.profile.PostgreSQLTestConfiguration;
 import br.com.balaio.profile.account.application.CadastrarContaPublicaComando;
+import br.com.balaio.profile.account.application.LimiteTentativasLogin;
 import br.com.balaio.profile.account.application.port.in.CadastrarContaPublicaUseCase;
 import br.com.balaio.profile.account.application.port.in.InicializarAdministradorUseCase;
 import br.com.balaio.profile.account.security.EmissorJwtAdapter;
@@ -63,6 +64,8 @@ class AutenticacaoHttpIntegrationTests {
     private JdbcTemplate jdbc;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private LimiteTentativasLogin tentativas;
 
     private final HttpClient cliente = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
@@ -71,6 +74,7 @@ class AutenticacaoHttpIntegrationTests {
     void limparDadosDescartaveis() {
         jdbc.update("delete from contas");
         jdbc.update("update controle_administracao set bootstrap_concluido = false where id = 1");
+        tentativas.esquecerTodasAsTentativas();
     }
 
     @ParameterizedTest
@@ -142,6 +146,47 @@ class AutenticacaoHttpIntegrationTests {
         assertErro(somenteEspacos, 401, "CREDENCIAIS_INVALIDAS");
         assertThat(ausente.corpo()).isEqualTo(errada.corpo()).isEqualTo(semEspacos.corpo());
         verifyNoInteractions(emissor);
+    }
+
+    @Test
+    void cincoFalhasBloqueiamContaExistenteEInexistenteCom429IguaisERetryAfter() throws Exception {
+        criarConta("comprador");
+        for (int tentativa = 0; tentativa < 5; tentativa++) {
+            assertErro(enviar("/auth/login", credenciais(EMAIL, "Outra senha de fixture"), Map.of()), 401,
+                    "CREDENCIAIS_INVALIDAS");
+            assertErro(enviar("/auth/entrar", credenciais("ausente@example.test", "Outra senha de fixture"),
+                    Map.of()), 401, "CREDENCIAIS_INVALIDAS");
+        }
+
+        Resposta existenteComSenhaCorreta = enviar("/auth/login", credenciais(EMAIL, SENHA), Map.of());
+        Resposta inexistente = enviar("/auth/login", credenciais("ausente@example.test", SENHA), Map.of());
+
+        assertErro(existenteComSenhaCorreta, 429, "MUITAS_TENTATIVAS");
+        assertErro(inexistente, 429, "MUITAS_TENTATIVAS");
+        assertThat(existenteComSenhaCorreta.texto()).isEqualTo(inexistente.texto());
+        assertThat(existenteComSenhaCorreta.retryAfter()).isEqualTo("60");
+        assertThat(inexistente.retryAfter()).isEqualTo("60");
+        verifyNoInteractions(emissor);
+
+        tentativas.esquecerTodasAsTentativas();
+        assertThat(enviar("/auth/login", credenciais(EMAIL, SENHA), Map.of()).status()).isEqualTo(200);
+    }
+
+    @Test
+    void origemInformadaPeloGatewayEhBloqueadaAposVinteFalhasSemAfetarOutraOrigem() throws Exception {
+        Map<String, String> origemBloqueada = Map.of(OrigemDoCliente.CABECALHO_DO_GATEWAY, "198.51.100.7");
+        for (int tentativa = 0; tentativa < 20; tentativa++) {
+            assertErro(enviar("/auth/login", credenciais("conta" + tentativa + "@example.test", SENHA),
+                    origemBloqueada), 401, "CREDENCIAIS_INVALIDAS");
+        }
+
+        Resposta bloqueada = enviar("/auth/login", credenciais("nova@example.test", SENHA), origemBloqueada);
+        Resposta outraOrigem = enviar("/auth/login", credenciais("nova@example.test", SENHA),
+                Map.of(OrigemDoCliente.CABECALHO_DO_GATEWAY, "198.51.100.8"));
+
+        assertErro(bloqueada, 429, "MUITAS_TENTATIVAS");
+        assertThat(Long.parseLong(bloqueada.retryAfter())).isBetween(590L, 600L);
+        assertErro(outraOrigem, 401, "CREDENCIAIS_INVALIDAS");
     }
 
     @ParameterizedTest
@@ -253,7 +298,8 @@ class AutenticacaoHttpIntegrationTests {
         }
         @SuppressWarnings("unchecked")
         Map<String, Object> json = JSON.readValue(resposta.body(), Map.class);
-        return new Resposta(resposta.statusCode(), json, resposta.body(), resposta.headers().allValues("Set-Cookie"), antes, depois);
+        return new Resposta(resposta.statusCode(), json, resposta.body(), resposta.headers().allValues("Set-Cookie"),
+                resposta.headers().firstValue("Retry-After").orElse(null), antes, depois);
     }
 
     private void assertErro(Resposta resposta, int status, String codigo) {
@@ -310,6 +356,7 @@ class AutenticacaoHttpIntegrationTests {
                 "https://frontend.example.test:444", "null") .map(origin -> Arguments.of(rota, origin)));
     }
 
-    private record Resposta(int status, Map<String, Object> corpo, String texto, List<String> cookies, Instant antes, Instant depois) {
+    private record Resposta(int status, Map<String, Object> corpo, String texto, List<String> cookies,
+            String retryAfter, Instant antes, Instant depois) {
     }
 }

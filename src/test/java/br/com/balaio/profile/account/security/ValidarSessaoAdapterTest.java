@@ -105,7 +105,7 @@ class ValidarSessaoAdapterTest {
         assertThatThrownBy(() -> sessoes.validarBearer(List.of())).isInstanceOf(AcessoNegadoException.class);
         String token = SessaoJwtTestFixtures.token(claims());
         assertThatThrownBy(() -> sessoes.validarBearer(List.of("Bearer " + token, "Bearer " + token)))
-                .isInstanceOf(AcessoNegadoException.class).hasNoCause().hasMessage("Autenticação necessária.");
+                .isInstanceOf(AcessoNegadoException.class).hasNoCause().hasMessage("Entre na sua conta para continuar.");
         for (String valor : List.of("", "Basic fixture", "Bearer", "Bearer ", "Bearer fixture", "Bearer  " + token,
                 "Bearer " + token + ", Bearer " + token, "Bearer " + token + " ")) {
             assertNaoAutenticado(valor);
@@ -114,7 +114,7 @@ class ValidarSessaoAdapterTest {
 
     private void assertNaoAutenticado(String autorizacao) {
         assertThatThrownBy(() -> sessoes.validarBearer(List.of(autorizacao)))
-                .isInstanceOf(AcessoNegadoException.class).hasNoCause().hasMessage("Autenticação necessária.");
+                .isInstanceOf(AcessoNegadoException.class).hasNoCause().hasMessage("Entre na sua conta para continuar.");
     }
 
     private static Map<String, Object> claims() {

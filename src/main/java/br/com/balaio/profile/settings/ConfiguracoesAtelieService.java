@@ -114,7 +114,7 @@ public class ConfiguracoesAtelieService {
     }
     private boolean booleano(Map<String, Object> campos, String campo, boolean anterior) {
         if (!campos.containsKey(campo)) return anterior;
-        if (!(campos.get(campo) instanceof Boolean valor)) throw new CamposInvalidosException(campo, "Informe verdadeiro ou falso.");
+        if (!(campos.get(campo) instanceof Boolean valor)) throw new CamposInvalidosException(campo, "Escolha sim ou não.");
         return valor;
     }
 }

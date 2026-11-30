@@ -94,7 +94,7 @@ public class OrganizadorAdminController {
 
     static final class OrganizadorInvalidoException extends RuntimeException {
         OrganizadorInvalidoException() {
-            super("Papel solicitado inválido.");
+            super("Escolha um papel de conta válido.");
         }
     }
 }

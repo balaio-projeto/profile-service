@@ -7,12 +7,12 @@ public class MidiaException extends RuntimeException {
 
     public MidiaException(Motivo motivo) {
         super(switch (motivo) {
-            case ARQUIVO_INVALIDO -> "Envie JPEG, PNG ou WebP valido de ate 2 MiB.";
-            case ARQUIVO_MUITO_GRANDE -> "A imagem deve ter no maximo 2 MiB.";
+            case ARQUIVO_INVALIDO -> "Envie uma imagem JPEG, PNG ou WebP de até 2 MB.";
+            case ARQUIVO_MUITO_GRANDE -> "A imagem deve ter no máximo 2 MB. Escolha um arquivo menor.";
             case FORMATO_NAO_SUPORTADO -> "Envie uma imagem JPEG, PNG ou WebP.";
-            case STORAGE_INDISPONIVEL -> "Armazenamento de imagens indisponivel.";
-            case MIDIA_NAO_ENCONTRADA -> "Imagem nao encontrada.";
-            case CONFLITO -> "A imagem mudou durante a operacao. Tente novamente.";
+            case STORAGE_INDISPONIVEL -> "O envio de imagens está temporariamente indisponível. Tente novamente em alguns instantes.";
+            case MIDIA_NAO_ENCONTRADA -> "Não encontramos esta imagem.";
+            case CONFLITO -> "A imagem foi atualizada enquanto você fazia a alteração. Atualize a página e tente novamente.";
         });
         this.motivo = motivo;
     }

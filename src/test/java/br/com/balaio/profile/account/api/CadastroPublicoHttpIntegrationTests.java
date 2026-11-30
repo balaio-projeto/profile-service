@@ -184,6 +184,19 @@ class CadastroPublicoHttpIntegrationTests {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = { "123456", "Senha123", "aaaaaa", "abcdef", "654321", "Balaio" })
+    void senhaFacilDeAdivinharRetorna400ComMensagemPropriaSemCriarConta(String senha) throws Exception {
+        Map<String, Object> corpo = corpoBase();
+        corpo.put("senha", senha);
+
+        Resposta resposta = enviar(JSON.writeValueAsString(corpo));
+
+        assertErro(resposta, 400, "SENHA_FACIL_DE_ADIVINHAR");
+        assertThat(resposta.texto()).contains("Esta senha é fácil de adivinhar. Escolha uma combinação diferente.");
+        assertThat(quantidadeContas()).isZero();
+    }
+
+    @ParameterizedTest
     @MethodSource("senhasNosLimites")
     void httpPreservaPoliticaDeCodepointsEBytesUtf8(String senha) throws Exception {
         Map<String, Object> corpo = corpoBase();
@@ -357,14 +370,15 @@ class CadastroPublicoHttpIntegrationTests {
                 Arguments.of("email", null), Arguments.of("email", "email-invalido"),
                 Arguments.of("email", "a".repeat(250) + "@example.test"), Arguments.of("email", true),
                 Arguments.of("senha", null), Arguments.of("senha", " ".repeat(12)),
-                Arguments.of("senha", "a".repeat(11)), Arguments.of("senha", "a".repeat(73)),
-                Arguments.of("senha", "\uD83D\uDD12".repeat(11)), Arguments.of("senha", "é".repeat(37)),
+                Arguments.of("senha", "a".repeat(5)), Arguments.of("senha", "a".repeat(73)),
+                Arguments.of("senha", "\uD83D\uDD12".repeat(5)), Arguments.of("senha", "é".repeat(37)),
                 Arguments.of("senha", "Aa9!senha-com\ncontrole"),
                 Arguments.of("senha", 123456789012L), Arguments.of("senha", List.of("senha de fixture")));
     }
 
     private static Stream<String> senhasNosLimites() {
-        return Stream.of("a".repeat(12), "a".repeat(72), "é".repeat(36), "\uD83D\uDD12".repeat(12));
+        return Stream.of("a".repeat(5) + "b", "a".repeat(71) + "b", "é".repeat(35) + "ab",
+                "a" + "\uD83D\uDD12".repeat(5));
     }
 
     private record Resposta(int status, Map<String, Object> corpo, String texto, List<String> cookies, Instant antes, Instant depois) {

@@ -55,13 +55,13 @@ public class NotificacoesController {
     public ResponseEntity<CadastroPublicoResposta<Caixa>> marcarLida(@PathVariable UUID id, HttpServletRequest request) {
         UUID conta = conta(request);
         if (!notificacoes.marcarLida(conta, id))
-            return erro(HttpStatus.NOT_FOUND, "RECURSO_NAO_ENCONTRADO", "Notificação não encontrada.");
+            return erro(HttpStatus.NOT_FOUND, "RECURSO_NAO_ENCONTRADO", "Não encontramos esta notificação.");
         return semCache(new Caixa(notificacoes.listar(conta), notificacoes.naoLidas(conta)));
     }
 
     @ExceptionHandler(AcessoNegadoException.class)
     public ResponseEntity<CadastroPublicoResposta<Caixa>> acessoNegado(AcessoNegadoException exception) {
-        return erro(HttpStatus.UNAUTHORIZED, "NAO_AUTENTICADO", "Autenticação necessária.");
+        return erro(HttpStatus.UNAUTHORIZED, "NAO_AUTENTICADO", "Entre na sua conta para continuar.");
     }
 
     private static ResponseEntity<CadastroPublicoResposta<Caixa>> semCache(Caixa caixa) {

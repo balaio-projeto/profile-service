@@ -10,6 +10,7 @@ import br.com.balaio.profile.account.application.port.out.ContasPort;
 import br.com.balaio.profile.account.application.port.out.VerificarSenhaPort;
 import br.com.balaio.profile.account.domain.Conta;
 import br.com.balaio.profile.account.domain.PoliticaSenha;
+import br.com.balaio.profile.account.domain.SenhaFacilDeAdivinharException;
 
 @Service
 public class AlterarPropriaSenhaService implements AlterarPropriaSenhaUseCase {
@@ -37,6 +38,8 @@ public class AlterarPropriaSenhaService implements AlterarPropriaSenhaUseCase {
         }
         try {
             PoliticaSenha.validar(comando.novaSenha());
+        } catch (SenhaFacilDeAdivinharException exception) {
+            throw new AlteracaoSenhaException(Motivo.NOVA_SENHA_FACIL_DE_ADIVINHAR);
         } catch (IllegalArgumentException exception) {
             throw new AlteracaoSenhaException(Motivo.NOVA_SENHA_INVALIDA);
         }

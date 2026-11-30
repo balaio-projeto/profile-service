@@ -43,19 +43,19 @@ public class PerfilArtesaoExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<RespostaErro> tamanho() {
         return erro(HttpStatus.CONTENT_TOO_LARGE, "ARQUIVO_MUITO_GRANDE",
-                "Imagem limitada a 2 MiB e requisicao multipart a 3 MiB.", null);
+                "A imagem deve ter no máximo 2 MB. Escolha um arquivo menor.", null);
     }
 
     @ExceptionHandler({MissingServletRequestPartException.class, MultipartException.class,
             MethodArgumentTypeMismatchException.class})
     ResponseEntity<RespostaErro> requisicaoInvalida() {
-        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Requisicao invalida.", null);
+        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Não foi possível processar os dados enviados. Confira as informações e tente novamente.", null);
     }
 
     @ExceptionHandler(DataAccessException.class)
     ResponseEntity<RespostaErro> persistencia() {
         return erro(HttpStatus.SERVICE_UNAVAILABLE, "SERVICO_INDISPONIVEL",
-                "Servico de imagens temporariamente indisponivel.", null);
+                "O envio de imagens está temporariamente indisponível. Tente novamente em alguns instantes.", null);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -63,17 +63,17 @@ public class PerfilArtesaoExceptionHandler {
         Map<String,String> campos = new LinkedHashMap<>();
         e.getBindingResult().getFieldErrors().forEach(erro ->
                 campos.putIfAbsent(erro.getField(), erro.getDefaultMessage()));
-        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Campos inválidos.", campos);
+        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Alguns campos precisam de ajuste. Confira as informações e tente novamente.", campos);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<RespostaErro> jsonInvalido() {
-        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "JSON inválido.", Map.of());
+        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Não foi possível processar os dados enviados. Confira as informações e tente novamente.", Map.of());
     }
 
     @ExceptionHandler(PerfilInvalidoException.class)
     ResponseEntity<RespostaErro> dominioInvalido(PerfilInvalidoException e) {
-        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Campos inválidos.", e.campos());
+        return erro(HttpStatus.BAD_REQUEST, "REQUISICAO_INVALIDA", "Alguns campos precisam de ajuste. Confira as informações e tente novamente.", e.campos());
     }
 
     @ExceptionHandler(PerfilNaoEncontradoException.class)
@@ -83,7 +83,7 @@ public class PerfilArtesaoExceptionHandler {
 
     @ExceptionHandler(PerfilDuplicadoException.class)
     ResponseEntity<RespostaErro> duplicado() {
-        return erro(HttpStatus.CONFLICT, "PERFIL_JA_EXISTE", "Esta conta já possui um perfil.", null);
+        return erro(HttpStatus.CONFLICT, "PERFIL_JA_EXISTE", "Esta conta já tem um perfil de ateliê.", null);
     }
 
     @ExceptionHandler(AcessoNegadoException.class)
@@ -92,12 +92,12 @@ public class PerfilArtesaoExceptionHandler {
                 || e.motivo() == AcessoNegadoException.Motivo.CONTA_INDISPONIVEL;
         return erro(naoAutenticado ? HttpStatus.UNAUTHORIZED : HttpStatus.FORBIDDEN,
                 naoAutenticado ? "NAO_AUTENTICADO" : "SEM_PERMISSAO",
-                naoAutenticado ? "Autenticação necessária." : "Operação não permitida.", null);
+                naoAutenticado ? "Entre na sua conta para continuar." : "Sua conta não tem permissão para realizar esta ação.", null);
     }
 
     @ExceptionHandler(OrigemNaoPermitidaException.class)
     ResponseEntity<RespostaErro> origem() {
-        return erro(HttpStatus.FORBIDDEN, "SEM_PERMISSAO", "Origem não permitida.", null);
+        return erro(HttpStatus.FORBIDDEN, "SEM_PERMISSAO", "Não foi possível confirmar a origem da solicitação. Atualize a página e tente novamente.", null);
     }
 
     private ResponseEntity<RespostaErro> erro(HttpStatus status, String codigo, String mensagem,

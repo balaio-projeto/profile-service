@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.balaio.profile.account.application.ContaPublicaCadastrada;
+import br.com.balaio.profile.account.application.CredenciaisInvalidasException;
+import br.com.balaio.profile.account.application.LimiteTentativasLogin;
 import br.com.balaio.profile.account.application.port.in.EfetuarLoginUseCase;
 import br.com.balaio.profile.account.imagem.ImagemContaService;
 import br.com.balaio.profile.account.security.CookieSessaoAdapter;
@@ -36,6 +39,7 @@ public class AutenticacaoController {
     private final ValidarSessaoAdapter sessoes;
     private final ImagemContaService imagens;
     private final ApplicationEventPublisher eventos;
+    private final LimiteTentativasLogin tentativas;
 
     public AutenticacaoController(
             EfetuarLoginUseCase login,
@@ -44,8 +48,10 @@ public class AutenticacaoController {
             AlterarPropriaSenhaUseCase alterarSenha,
             ValidarSessaoAdapter sessoes,
             ImagemContaService imagens,
-            ApplicationEventPublisher eventos) {
+            ApplicationEventPublisher eventos,
+            LimiteTentativasLogin tentativas) {
         this.eventos = eventos;
+        this.tentativas = tentativas;
 
         this.login = login;
         this.emissor = emissor;
@@ -59,7 +65,16 @@ public class AutenticacaoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CadastroPublicoResposta<UsuarioPublicoResposta>> entrar(
             @RequestBody LoginRequisicao requisicao, HttpServletRequest request) {
-        var conta = login.efetuar(requisicao.paraComando());
+        String origem = OrigemDoCliente.de(request);
+        tentativas.verificarLiberacao(requisicao.email(), origem);
+        ContaPublicaCadastrada conta;
+        try {
+            conta = login.efetuar(requisicao.paraComando());
+        } catch (CredenciaisInvalidasException falha) {
+            tentativas.registrarFalha(requisicao.email(), origem);
+            throw falha;
+        }
+        tentativas.registrarSucesso(requisicao.email());
         String token = emissor.emitir(conta);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")

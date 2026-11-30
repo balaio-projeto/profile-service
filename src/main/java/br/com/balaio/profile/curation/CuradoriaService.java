@@ -54,9 +54,9 @@ public class CuradoriaService {
         campos(body, Set.of("mensagem"));
         String mensagem = texto(body, "mensagem", false);
         var atual = estado(perfil.id());
-        if (atual.selo()) throw CuradoriaException.conflito("O ateliê já possui o selo.");
+        if (atual.selo()) throw CuradoriaException.conflito("Este ateliê já tem o selo.");
         if (atual.solicitacao()!=null && "pendente".equals(atual.solicitacao().situacao())) {
-            throw CuradoriaException.conflito("Já existe uma solicitação pendente.");
+            throw CuradoriaException.conflito("Já existe uma solicitação de selo em análise. Aguarde a resposta da curadoria.");
         }
         // Cada reenvio tem novo ID; uma decisão atrasada nunca decide a nova tentativa.
         jdbc.update("INSERT INTO solicitacoes_selo(id,perfil_id,mensagem,situacao) VALUES (?,?,?,'pendente')",
@@ -108,17 +108,17 @@ public class CuradoriaService {
         String decisao = texto(body, "decisao", true);
         if (!Set.of("aprovada", "ajuste").contains(decisao)) throw CuradoriaException.invalido("decisao", "Informe aprovada ou ajuste.");
         String motivo = texto(body, "motivo", "ajuste".equals(decisao));
-        if ("aprovada".equals(decisao) && !motivo.isEmpty()) throw CuradoriaException.invalido("motivo", "Motivo é usado somente no pedido de ajuste.");
+        if ("aprovada".equals(decisao) && !motivo.isEmpty()) throw CuradoriaException.invalido("motivo", "O motivo só deve ser informado ao pedir ajustes.");
         var rows = jdbc.query(CONSULTA + " WHERE s.id=? FOR UPDATE OF s", this::mapear, id);
-        if (rows.isEmpty()) throw new CuradoriaException(404,"RECURSO_NAO_ENCONTRADO","Solicitação não encontrada.",null);
+        if (rows.isEmpty()) throw new CuradoriaException(404,"RECURSO_NAO_ENCONTRADO","Não encontramos esta solicitação.",null);
         var atual = rows.getFirst();
         if (!"pendente".equals(atual.situacao())) {
             if (decisao.equals(atual.situacao()) && motivo.equals(atual.motivo()==null?"":atual.motivo())) return atual;
-            throw CuradoriaException.conflito("A solicitação já recebeu outra decisão.");
+            throw CuradoriaException.conflito("Esta solicitação já foi analisada. Atualize a página para ver a decisão.");
         }
         int publicadas = catalogo.contar(atual.artesaoSlug());
         if ("aprovada".equals(decisao) && publicadas==0) {
-            throw CuradoriaException.conflito("O selo exige ao menos uma peça publicada.");
+            throw CuradoriaException.conflito("Para receber o selo, o ateliê precisa ter ao menos uma peça publicada.");
         }
         jdbc.update("UPDATE solicitacoes_selo SET situacao=?, motivo=?, decidido_em=CURRENT_TIMESTAMP, decidido_por=?, pecas_publicadas_decisao=? WHERE id=?",
                 decisao, "ajuste".equals(decisao)?motivo:null, identidade.contaId(), publicadas, id);
@@ -150,8 +150,8 @@ public class CuradoriaService {
                 s.motivo(),s.decididoEm(),s.territorio(),s.tecnica(),s.imagem(),catalogo.contar(s.artesaoSlug()));
     }
     private static void campos(Map<String,Object> body,Set<String> permitidos) {
-        if(body==null) throw CuradoriaException.invalido("corpo","Informe um objeto JSON.");
-        for(String key:body.keySet()) if(!permitidos.contains(key)) throw CuradoriaException.invalido(key,"Campo não permitido.");
+        if(body==null) throw CuradoriaException.invalido("corpo","Não foi possível processar os dados enviados. Confira as informações e tente novamente.");
+        for(String key:body.keySet()) if(!permitidos.contains(key)) throw CuradoriaException.invalido(key,"Este campo não é aceito.");
     }
     private static String texto(Map<String,Object> body,String campo,boolean obrigatorio) {
         if(!body.containsKey(campo)) {

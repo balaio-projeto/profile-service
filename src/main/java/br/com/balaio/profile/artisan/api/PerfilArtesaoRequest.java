@@ -6,11 +6,11 @@ import jakarta.validation.constraints.Size;
 
 /** DTO para a criacao explicita, caso a rota temporaria POST /artesao/me seja mantida. */
 public record PerfilArtesaoRequest(
-        @NotBlank @Size(max = 240) String nome,
-        @NotBlank @Size(max = 240) String atelie,
-        @Size(max = 2000) String historia,
-        @Size(max = 120) String territorio,
-        @Size(max = 120) String tecnica,
-        @Size(max = 1024)
-        @Pattern(regexp = "^(?!data:)[^\\r\\n]*$", message = "Informe uma referencia de midia, nao uma Data URL")
+        @NotBlank(message = "Informe seu nome.") @Size(max = 240, message = "Use até 240 caracteres.") String nome,
+        @NotBlank(message = "Informe o nome do ateliê.") @Size(max = 240, message = "Use até 240 caracteres.") String atelie,
+        @Size(max = 2000, message = "Use até 2.000 caracteres.") String historia,
+        @Size(max = 120, message = "Use até 120 caracteres.") String territorio,
+        @Size(max = 120, message = "Use até 120 caracteres.") String tecnica,
+        @Size(max = 1024, message = "Envie a imagem pelo campo de foto do perfil.")
+        @Pattern(regexp = "^(?!data:)[^\\r\\n]*$", message = "Envie a imagem pelo campo de foto do perfil.")
         String imagem) { }

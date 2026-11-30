@@ -91,6 +91,6 @@ class RecoveryControllerTest {
     private void assertTokenInvalido(ResponseEntity<ApiResponse<RecoveryController.ResetReceipt>> resposta) {
         assertThat(resposta.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(resposta.getBody()).isEqualTo(ApiResponse.error(
-                "TOKEN_INVALIDO", "Link inválido ou expirado. Solicite outro link."));
+                "TOKEN_INVALIDO", "Este link de redefinição é inválido ou expirou. Solicite um novo link para continuar."));
     }
 }
