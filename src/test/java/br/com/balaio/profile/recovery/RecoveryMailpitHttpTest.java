@@ -116,7 +116,7 @@ class RecoveryMailpitHttpTest {
     }
     @Test void acentosRespeitamBytesUtf8SemConsumirTokenEmSenhaInvalida() throws Exception {
         post("/auth/recuperacao",Map.of("email",email)); String token=token(receber());
-        for(String senha:List.of("a".repeat(5),"é".repeat(37),"😀".repeat(5),"😀".repeat(19),"a".repeat(12)+"\n")) {
+        for(String senha:List.of("a".repeat(7),"é".repeat(37),"😀".repeat(7),"😀".repeat(19),"a".repeat(12)+"\n")) {
             var resposta=reset(token,senha);
             assertThat(resposta.statusCode()).isEqualTo(400);
             assertThat(resposta.body()).contains("REQUISICAO_INVALIDA");

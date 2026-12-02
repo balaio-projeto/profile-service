@@ -71,7 +71,7 @@ class AlterarPropriaSenhaServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings={"123456","Senha123","aaaaaa","abcdef"})
+    @ValueSource(strings={"12345678","Senha123","aaaaaaaa","abcdefgh"})
     void novaSenhaFacilDeAdivinharTemMotivoEMensagemPropriosSemConsultarConta(String nova) {
         var contas=mock(ContasPort.class);
         var service=new AlterarPropriaSenhaService(contas,mock(CodificarSenhaPort.class),mock(VerificarSenhaPort.class));
