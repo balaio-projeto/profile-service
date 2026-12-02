@@ -15,8 +15,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class PoliticaSenhaTest {
     @Test
-    void aceitaLimitesDe6CaracteresE72BytesAscii() {
-        assertThatCode(() -> PoliticaSenha.validar("a".repeat(5) + "b")).doesNotThrowAnyException();
+    void aceitaLimitesDe8CaracteresE72BytesAscii() {
+        assertThatCode(() -> PoliticaSenha.validar("a".repeat(7) + "b")).doesNotThrowAnyException();
+        assertThatIllegalArgumentException().isThrownBy(() -> PoliticaSenha.validar("a".repeat(6) + "b"));
         assertThatCode(() -> PoliticaSenha.validar("a".repeat(71) + "b")).doesNotThrowAnyException();
     }
 
@@ -24,8 +25,8 @@ class PoliticaSenhaTest {
     void contaCodepointsEmVezDeUnidadesUtf16() {
         String emoji = "\uD83D\uDD12";
 
-        assertThatCode(() -> PoliticaSenha.validar("a" + emoji.repeat(5))).doesNotThrowAnyException();
-        assertThatIllegalArgumentException().isThrownBy(() -> PoliticaSenha.validar("a" + emoji.repeat(4)));
+        assertThatCode(() -> PoliticaSenha.validar("a" + emoji.repeat(7))).doesNotThrowAnyException();
+        assertThatIllegalArgumentException().isThrownBy(() -> PoliticaSenha.validar("a" + emoji.repeat(6)));
     }
 
     @Test
@@ -47,7 +48,7 @@ class PoliticaSenhaTest {
     @Test
     void rejeitaAusenciaVazioBrancosComprimentoInvalidoEControles() {
         String[] invalidas = {
-                null, "", " \t\n", " ".repeat(12), "a".repeat(5), "a".repeat(73),
+                null, "", " \t\n", " ".repeat(12), "a".repeat(7), "Xk9#mPq", "a".repeat(73),
                 "a".repeat(12) + "\n", "a".repeat(12) + "\t",
                 "a".repeat(12) + '\0', "a".repeat(12) + (char) 127, "a".repeat(12) + (char) 0x85
         };
@@ -59,10 +60,10 @@ class PoliticaSenhaTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "123456", "654321", "123123", "111111", "senha1", "SENHA123", "Qwerty", "abc123",
-            "102030", "Brasil", "artesanato", "BALAIO", "1234567890", "aaaaaa", "AaAaAa", "zzzzzzzzzzzz",
-            "🔒🔒🔒🔒🔒🔒", "abcdef", "ABCDEFGH",
-            "fedcba", "0123456789", "98765432", "mnopqr" })
+    @ValueSource(strings = { "12345678", "123456789", "87654321", "11111111", "senha123", "SENHA123", "Qwerty123",
+            "abcd1234", "Brasil123", "artesanato", "BALAIO123", "1234567890", "aaaaaaaa", "AaAaAaAa", "zzzzzzzzzzzz",
+            "🔒🔒🔒🔒🔒🔒🔒🔒", "abcdefgh", "ABCDEFGH",
+            "hgfedcba", "0123456789", "98765432", "mnopqrst" })
     void rejeitaSenhasComunsRepetidasESequenciasComMensagemPropria(String senha) {
         assertThatThrownBy(() -> PoliticaSenha.validar(senha))
                 .isInstanceOf(SenhaFacilDeAdivinharException.class)
@@ -72,8 +73,8 @@ class PoliticaSenhaTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "1234567a", "abcdeg", "aaaaab", "135791", "senha-da-feira", "balaio2026!",
-            "artesanato de barro", "a1a1a1", "Recife-Antigo" })
+    @ValueSource(strings = { "1234567a", "abcdefgi", "aaaaaaab", "13579135", "senha-da-feira", "balaio2026!",
+            "artesanato de barro", "a1a1a1a1", "Recife-Antigo" })
     void aceitaCombinacoesQueNaoSaoObvias(String senha) {
         assertThatCode(() -> PoliticaSenha.validar(senha)).doesNotThrowAnyException();
     }

@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Set;
 
 public final class PoliticaSenha {
-    private static final int MINIMO_CARACTERES = 6;
+    private static final int MINIMO_CARACTERES = 8;
     private static final int MAXIMO_BYTES_UTF8 = 72;
     private static final Set<String> SENHAS_COMUNS = Set.of(
             "123456", "1234567", "12345678", "123456789", "1234567890", "654321", "123123", "123321",
