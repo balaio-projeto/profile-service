@@ -184,7 +184,7 @@ class CadastroPublicoHttpIntegrationTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "123456", "Senha123", "aaaaaa", "abcdef", "654321", "Balaio" })
+    @ValueSource(strings = { "12345678", "Senha123", "aaaaaaaa", "abcdefgh", "87654321", "Balaio123" })
     void senhaFacilDeAdivinharRetorna400ComMensagemPropriaSemCriarConta(String senha) throws Exception {
         Map<String, Object> corpo = corpoBase();
         corpo.put("senha", senha);
@@ -370,15 +370,15 @@ class CadastroPublicoHttpIntegrationTests {
                 Arguments.of("email", null), Arguments.of("email", "email-invalido"),
                 Arguments.of("email", "a".repeat(250) + "@example.test"), Arguments.of("email", true),
                 Arguments.of("senha", null), Arguments.of("senha", " ".repeat(12)),
-                Arguments.of("senha", "a".repeat(5)), Arguments.of("senha", "a".repeat(73)),
-                Arguments.of("senha", "\uD83D\uDD12".repeat(5)), Arguments.of("senha", "é".repeat(37)),
+                Arguments.of("senha", "a".repeat(7)), Arguments.of("senha", "a".repeat(73)),
+                Arguments.of("senha", "\uD83D\uDD12".repeat(7)), Arguments.of("senha", "é".repeat(37)),
                 Arguments.of("senha", "Aa9!senha-com\ncontrole"),
                 Arguments.of("senha", 123456789012L), Arguments.of("senha", List.of("senha de fixture")));
     }
 
     private static Stream<String> senhasNosLimites() {
-        return Stream.of("a".repeat(5) + "b", "a".repeat(71) + "b", "é".repeat(35) + "ab",
-                "a" + "\uD83D\uDD12".repeat(5));
+        return Stream.of("a".repeat(7) + "b", "a".repeat(71) + "b", "é".repeat(35) + "ab",
+                "a" + "\uD83D\uDD12".repeat(7));
     }
 
     private record Resposta(int status, Map<String, Object> corpo, String texto, List<String> cookies, Instant antes, Instant depois) {

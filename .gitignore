@@ -50,3 +50,5 @@ documentacao/
 *.log
 Thumbs.db
 .DS_Store
+
+!.env.example
